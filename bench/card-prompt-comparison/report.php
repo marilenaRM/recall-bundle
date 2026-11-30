@@ -19,22 +19,27 @@ if (null === $dir) {
 /**
  * A question that probably asks two things.
  *
- * An "and" joining two verbs ("record the order and dispatch a message") and a comma closing a
- * leading clause ("When Redis is down, why...") ask one thing: only a question word after the
- * "and"/"or", or after a comma that does not close a leading clause, starts a second ask.
+ * An "and" joining two verbs ("record the order and dispatch a message") asks one thing. So does a
+ * comma closing a leading phrase ("When Redis is down, why...", "In the blog_post route, why...") or
+ * opening a relative clause ("the endpoint, where the same path serves..."): a comma starts a second
+ * ask only after a first question word, and only when the next question word opens a question
+ * ("why does", "how is"). A "when" or "where" after "and"/"or" must open a question too, so "or
+ * when more behavior is needed" stays one ask. A "?" counts only where it ends a sentence, not
+ * inside a quoted regex such as "(?:-[a-z]+)".
  */
 function compoundReasons(string $question): array
 {
     $wh = '(what|why|how|when|which|who|where)';
+    $opensQuestion = '\s+(is|are|was|were|do|does|did|can|could|should|would|will|has|have|had|must|might|happens?)\b';
     $reasons = [];
-    if (substr_count($question, '?') > 1) {
+    if (preg_match_all('/(?<!\()\?(?=\s|$)/', $question) > 1) {
         $reasons[] = 'several "?"';
     }
-    if (preg_match('/\b(and|or)\s+'.$wh.'\b/i', $question, $m)) {
-        $reasons[] = '"'.strtolower($m[1].' '.$m[2]).'"';
+    if (preg_match('/\b(and|or)\s+(?:(what|why|how|which|who)\b|(when|where)(?='.$opensQuestion.'))/i', $question, $m)) {
+        $reasons[] = '"'.strtolower($m[1].' '.($m[2] ?: $m[3])).'"';
     }
     if (!preg_match('/^(if|when|whenever|once|since|because|unless|while|after|before|although|even though|as soon as)\b/i', $question)
-        && preg_match('/,\s*'.$wh.'\b/i', $question)) {
+        && preg_match('/\b'.$wh.'\b[^,]*,\s*'.$wh.$opensQuestion.'/i', $question)) {
         $reasons[] = 'comma before a second ask';
     }
 
