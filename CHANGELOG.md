@@ -16,3 +16,5 @@ All notable changes to this bundle are documented here. The format follows
 - `recall:review` schedules reviews per developer with FSRS, with personal progress kept out of
   version control.
 - `FactExtractorInterface` for custom sources of facts, picked up through autoconfiguration.
+- The container compiles without a Symfony AI platform: reviewing needs none, and `recall:sync`
+  names the missing service when it has a card to write.

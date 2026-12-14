@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace MarilenaRM\RecallBundle;
 
+use MarilenaRM\RecallBundle\DependencyInjection\MissingPlatformPass;
 use MarilenaRM\RecallBundle\Fact\FactExtractorInterface;
 use Symfony\AI\Platform\PlatformInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
@@ -18,6 +20,12 @@ final class MarilenaRMRecallBundle extends AbstractBundle
     public function getPath(): string
     {
         return \dirname(__DIR__);
+    }
+
+    public function build(ContainerBuilder $container): void
+    {
+        // Last of its type, so that a platform defined by another bundle's compiler pass is seen.
+        $container->addCompilerPass(new MissingPlatformPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -1000);
     }
 
     public function configure(DefinitionConfigurator $definition): void

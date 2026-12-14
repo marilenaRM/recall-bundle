@@ -78,7 +78,9 @@ bin/console recall:review           # review today's cards
 ```
 
 `recall:sync` is meant to run on the main branch (in CI, or by whoever merges), with the resulting
-`recall/deck.json` committed. `recall:review --new=10` changes how many never-seen cards a session
+`recall/deck.json` committed. Only writing cards needs the platform: a developer who reviews the
+committed deck can leave it unconfigured, and `recall:sync` then fails when it has a card to write,
+naming the missing service. `recall:review --new=10` changes how many never-seen cards a session
 introduces. A new card is shown with its answer rather than asked: there is nothing to recall yet.
 Its first test comes the next day, and from then on each answer is rated from 1 (forgotten) to 4
 (easy). New cards alternate between facts and kinds, so a session mixes decisions, entities and
