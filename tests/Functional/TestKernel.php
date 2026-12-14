@@ -18,8 +18,10 @@ final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
 
-    public function __construct(private readonly string $workDir)
-    {
+    public function __construct(
+        private readonly string $workDir,
+        private readonly bool $withPlatform = true,
+    ) {
         parent::__construct('test', true);
     }
 
@@ -36,7 +38,7 @@ final class TestKernel extends Kernel
 
     public function getCacheDir(): string
     {
-        return $this->workDir.'/cache';
+        return $this->workDir.($this->withPlatform ? '/cache' : '/cache-without-platform');
     }
 
     /**
@@ -45,7 +47,7 @@ final class TestKernel extends Kernel
      */
     protected function getContainerClass(): string
     {
-        return parent::getContainerClass().hash('xxh32', $this->workDir);
+        return parent::getContainerClass().hash('xxh32', $this->getCacheDir());
     }
 
     public function getLogDir(): string
@@ -77,9 +79,11 @@ final class TestKernel extends Kernel
             'progress_path' => $this->workDir.'/progress.json',
             'decision_paths' => ['%kernel.project_dir%/tests/Fixtures/docs/adr'],
         ]);
-        $container->services()
-            ->set(PlatformInterface::class)
-            ->factory([self::class, 'platform']);
+        if ($this->withPlatform) {
+            $container->services()
+                ->set(PlatformInterface::class)
+                ->factory([self::class, 'platform']);
+        }
     }
 
     private function configureRoutes(RoutingConfigurator $routes): void

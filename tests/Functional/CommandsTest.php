@@ -86,6 +86,28 @@ final class CommandsTest extends TestCase
         self::assertSame(Command::INVALID, $tester->execute([], ['interactive' => false]));
     }
 
+    public function testADeckIsReviewedWithoutAPlatform(): void
+    {
+        $this->execute('recall:sync')->assertCommandIsSuccessful();
+        $this->application = new Application(new TestKernel($this->workDir, withPlatform: false));
+
+        $review = $this->execute('recall:review', inputs: ['']);
+
+        $review->assertCommandIsSuccessful();
+        self::assertStringContainsString('How is an issued invoice corrected?', $review->getDisplay());
+        $this->execute('recall:sync', ['--dry-run' => true])->assertCommandIsSuccessful();
+    }
+
+    public function testWritingCardsWithoutAPlatformNamesTheMissingService(): void
+    {
+        $this->application = new Application(new TestKernel($this->workDir, withPlatform: false));
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('there is no "Symfony\AI\Platform\PlatformInterface" service');
+
+        $this->execute('recall:sync');
+    }
+
     /**
      * @param array<string, mixed> $arguments
      * @param list<string>         $inputs
